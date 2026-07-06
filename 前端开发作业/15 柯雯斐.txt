@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>轻奢优选 - 简约购物商城</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background-color: #f8f9fa;
+            color: #222;
+        }
+        /* 导航栏 */
+        header {
+            background: #fff;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 99;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: #1a1a1a;
+        }
+        .cart-btn {
+            padding: 10px 24px;
+            border: 1px solid #1a1a1a;
+            background: transparent;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .cart-btn:hover {
+            background: #1a1a1a;
+            color: #fff;
+        }
+        /* 分类导航 */
+        .category-wrap {
+            width: 85%;
+            margin: 30px auto 0;
+            display: flex;
+            gap: 15px;
+        }
+        .category-item {
+            padding: 8px 20px;
+            border: 1px solid #222;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .category-item.active {
+            background: #222;
+            color: #fff;
+        }
+        .category-item:hover {
+            background: #222;
+            color: #fff;
+        }
+        /* 横幅区域 */
+        .banner {
+            height: 400px;
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+        }
+        .banner h2 {
+            font-size: 42px;
+            margin-bottom: 16px;
+            font-weight: 300;
+        }
+        .banner p {
+            font-size: 16px;
+            opacity: 0.8;
+        }
+        /* 商品容器 */
+        .container {
+            width: 85%;
+            margin: 60px auto;
+        }
+        .title {
+            text-align: center;
+            font-size: 30px;
+            font-weight: 400;
+            margin-bottom: 50px;
+            letter-spacing: 1px;
+        }
+        .product-wrap {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 35px;
+        }
+        /* 商品卡片 */
+        .product-card {
+            background: #fff;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+        }
+        .product-img {
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+            background-color: #f1f1f1;
+            display: block;
+        }
+        .product-info {
+            padding: 22px;
+        }
+        .product-name {
+            font-size: 17px;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+        .product-price {
+            font-size: 20px;
+            color: #c0392b;
+            margin-bottom: 15px;
+        }
+        .add-cart {
+            width: 100%;
+            padding: 11px;
+            background: #1a1a1a;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .add-cart:hover {
+            background: #444;
+        }
+        /* 底部 */
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 14px;
+            margin-top: 80px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">LUX SELECT</div>
+        <button class="cart-btn">我的购物车 (<span id="cartNum">0</span>)</button>
+    </header>
+
+    <section class="banner">
+        <h2>简约生活 · 精致好物</h2>
+        <p>甄选全球品质好物，回归纯粹舒适体验</p>
+    </section>
+
+    <!-- 商品分类区域 -->
+    <div class="category-wrap">
+        <div class="category-item active" data-type="all">全部商品</div>
+        <div class="category-item" data-type="furniture">家居用品</div>
+        <div class="category-item" data-type="accessory">配饰箱包</div>
+        <div class="category-item" data-type="digital">数码产品</div>
+    </div>
+
+    <div class="container">
+        <h3 class="title">精选商品</h3>
+        <div class="product-wrap" id="productList">
+        </div>
+    </div>
+
+    <footer>
+        © 2026 LUX SELECT 轻奢商城 版权所有
+    </footer>
+
+    <script>
+        // 商品数据 + 分类 + 国内稳定图片（彻底修复手表图片不显示）
+        const productList = [
+            {
+                id: 1,
+                name: "极简北欧原木书桌",
+                price: 699,
+                category: "furniture",
+                img: "https://picsum.photos/id/1060/600/600"
+            },
+            {
+                id: 2,
+                name: "高级皮质休闲双肩包",
+                price: 359,
+                category: "accessory",
+                img: "https://picsum.photos/id/21/600/600"
+            },
+            {
+                id: 3,
+                name: "静音复古石英手表",
+                price: 429,
+                category: "accessory",
+                img: "https://picsum.photos/id/66/600/600" // 稳定国内可访问图片
+            },
+            {
+                id: 4,
+                name: "ins风陶瓷咖啡杯套装",
+                price: 129,
+                category: "furniture",
+                img: "https://picsum.photos/id/431/600/600"
+            },
+            {
+                id: 5,
+                name: "纯棉极简风针织衬衫",
+                price: 269,
+                category: "accessory",
+                img: "https://picsum.photos/id/1059/600/600"
+            },
+            {
+                id: 6,
+                name: "无线降噪头戴耳机",
+                price: 599,
+                category: "digital",
+                img: "https://picsum.photos/id/3/600/600"
+            }
+        ];
+
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        document.getElementById('cartNum').innerText = cart.length;
+        let currentType = 'all';
+
+        // 渲染商品函数
+        function renderProducts(type) {
+            const wrap = document.getElementById('productList');
+            wrap.innerHTML = '';
+            let filterList = type === 'all' ? productList : productList.filter(item => item.category === type);
+
+            filterList.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.dataset.id = item.id;
+                card.innerHTML = `
+                    <img src="${item.img}" class="product-img" alt="${item.name}">
+                    <div class="product-info">
+                        <h4 class="product-name">${item.name}</h4>
+                        <p class="product-price">¥${item.price}</p>
+                        <button class="add-cart" data-id="${item.id}">加入购物车</button>
+                    </div>
+                `;
+
+                // 卡片点击跳转详情页
+                card.addEventListener('click', function(e) {
+                    if (!e.target.classList.contains('add-cart')) {
+                        window.location.href = `detail.html?id=${this.dataset.id}`;
+                    }
+                })
+
+                // 加入购物车：添加成功后自动跳转到当前商品详情页
+                card.querySelector('.add-cart').addEventListener('click',(e)=>{
+                    e.stopPropagation();
+                    cart.push(item);
+                    localStorage.setItem('cart',JSON.stringify(cart));
+                    document.getElementById('cartNum').innerText = cart.length;
+                    alert('已成功加入购物车，即将进入商品详情页');
+                    // 加入购物车后自动跳转该商品介绍页
+                    window.location.href = `detail.html?id=${item.id}`;
+                })
+                wrap.appendChild(card);
+            })
+        }
+
+        // 初始化渲染全部商品
+        renderProducts(currentType);
+
+        // 分类切换事件
+        document.querySelectorAll('.category-item').forEach(item=>{
+            item.addEventListener('click',function(){
+                // 切换激活样式
+                document.querySelectorAll('.category-item').forEach(c=>c.classList.remove('active'));
+                this.classList.add('active');
+                // 筛选渲染对应分类商品
+                currentType = this.dataset.type;
+                renderProducts(currentType);
+            })
+        })
+    </script>
+</body>
+</html>
